@@ -1,0 +1,49 @@
+# tests/test_csv_report.py
+import pytest
+
+from orderlab.csv_report import revenue_from_csv
+
+
+def test_csv_revenue(tmp_path):
+    csv_file = tmp_path / "orders.csv"
+    csv_file.write_text(
+        "price,quantity\n10000,2\n5000,3\n",
+        encoding="utf-8",
+    )
+    assert revenue_from_csv(csv_file) == 35_000
+
+
+def test_csv_revenue_accepts_str_path(sample_csv):
+    assert revenue_from_csv(str(sample_csv)) == 35_000
+
+
+def test_fixture_revenue(sample_csv):
+    assert revenue_from_csv(sample_csv) == 35_000
+
+
+def test_csv_empty(tmp_path):
+    csv_file = tmp_path / "empty.csv"
+    csv_file.write_text("price,quantity\n", encoding="utf-8")
+    assert revenue_from_csv(csv_file) == 0
+
+
+def test_csv_file_not_found(tmp_path):
+    with pytest.raises(FileNotFoundError):
+        revenue_from_csv(tmp_path / "missing.csv")
+
+
+def test_csv_invalid_number(tmp_path):
+    csv_file = tmp_path / "broken.csv"
+    csv_file.write_text("price,quantity\nabc,2\n", encoding="utf-8")
+    with pytest.raises(ValueError):
+        revenue_from_csv(csv_file)
+
+
+def test_csv_fixture_is_isolated(sample_csv):
+    # 다른 테스트에서 덮어써도 각 테스트는 새 tmp_path 를 받는다
+    sample_csv.write_text("price,quantity\n1,1\n", encoding="utf-8")
+    assert revenue_from_csv(sample_csv) == 1
+
+
+def test_csv_fixture_still_original(sample_csv):
+    assert revenue_from_csv(sample_csv) == 35_000
