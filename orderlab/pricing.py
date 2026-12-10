@@ -5,7 +5,6 @@ def subtotal(unit_price: int, quantity: int) -> int:
     return unit_price * quantity
 
 
-# orderlab/pricing.py (추가)
 def final_total(price: int, qty: int, discount: int) -> int:
     if not 0 <= discount <= 100:
         raise ValueError("invalid discount")
